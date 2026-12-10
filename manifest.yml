@@ -1,0 +1,138 @@
+# SprintLens MCP — Codegeist 2026 entry (Best app with Atlassian MCP track)
+# Docs: https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/
+# Before `forge deploy`: run `forge register` (or `forge create` then copy this
+# manifest) so app.id below becomes your real app ARI. See SETUP-GATES.md.
+modules:
+  rovo:mcp:
+    - key: sprintlens-mcp
+      name: SprintLens MCP
+      tools:
+        - sprint-health
+        - blocker-detection
+        - standup-digest
+        - context-search
+  action:
+    - key: sprint-health
+      name: Get sprint health
+      function: sprintHealth
+      actionVerb: GET
+      description: >
+        Computes the health of a project's active sprint: completion by issue
+        count and story points, work in progress, scope added after sprint
+        start, overdue and unassigned work, and a deterministic 0-100 health
+        score with the reasons behind it. Read-only; no LLM is called.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example SCRUM.
+    - key: blocker-detection
+      name: Detect sprint blockers
+      function: blockerDetection
+      actionVerb: GET
+      description: >
+        Finds what is blocking a project's active sprint: issues blocked by
+        unresolved work, flagged issues, in-progress issues with no update
+        for over 3 days, unassigned in-progress work, and overdue issues.
+        Returns each blocker with its cause and suggested owner action.
+        Read-only; no LLM is called.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example SCRUM.
+    - key: standup-digest
+      name: Build standup digest
+      function: standupDigest
+      actionVerb: GET
+      description: >
+        Builds a standup digest for a project from issues updated in the last
+        N hours (default 24), grouped by assignee into done, in progress,
+        and blocked. Paste-ready markdown. Read-only; no LLM is called.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example SCRUM.
+        hours:
+          title: Lookback hours
+          type: number
+          required: false
+          description: How many hours back to include. Defaults to 24.
+    - key: context-search
+      name: Search team context
+      function: contextSearch
+      actionVerb: GET
+      description: >
+        Searches Confluence pages and Jira issues for a topic and returns the
+        linked specs, decisions, and work items together, so an agent can
+        answer with the team's own context instead of guessing. Read-only;
+        no LLM is called.
+      inputs:
+        query:
+          title: Search query
+          type: string
+          required: true
+          description: Topic to search for, for example "payment retry policy".
+        spaceKey:
+          title: Confluence space key
+          type: string
+          required: false
+          description: Optional Confluence space key to limit page results.
+  jira:issuePanel:
+    - key: sprintlens-panel
+      resource: main
+      resolver:
+        function: panelResolver
+      render: native
+      title: SprintLens
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  webtrigger:
+    - key: sprintlens-diagnostics
+      function: diagnostics
+      urlFormat: v2
+  function:
+    - key: sprintHealth
+      handler: index.sprintHealth
+    - key: blockerDetection
+      handler: index.blockerDetection
+    - key: standupDigest
+      handler: index.standupDigest
+    - key: contextSearch
+      handler: index.contextSearch
+    - key: panelResolver
+      handler: resolvers.handler
+    - key: diagnostics
+      handler: webtrigger.handler
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
+    - read:confluence-content.summary
+    - read:confluence-space.summary
+    - search:confluence
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  rovo:
+    tag: sprint
+    description: Sprint health, blockers and standup digests from Jira + Confluence
+    keywords:
+      - sprint
+      - blockers
+      - standup
+      - jira
