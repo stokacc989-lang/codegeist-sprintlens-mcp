@@ -17,11 +17,22 @@ Repo: https://github.com/stokacc989-lang/codegeist-sprintlens-mcp (public)
 - [x] GitHub repo pushed and verified two-sided (fresh clone → npm test 12/12)
 - [x] SETUP-GATES.md, DEMO.md (≤5 min video script), SUBMISSION.md (Devpost draft, NOT submitted)
 
-## Remaining gates (human — see SETUP-GATES.md)
-1. Atlassian dev account + free Cloud dev site + Rovo activation + seed SCRUM demo data (~15 min)
-2. `forge login/register/deploy/install` (Jira + Confluence) → verify panel + Rovo agent (~10 min)
-3. Demo video record + upload (script in DEMO.md)
+## Remaining gates (human/browser — see SETUP-GATES.md, corrected 16 Dec 2026)
+1. Atlassian account + `forge login` + `forge site provision` DEMO site (free dev site has
+   NO Rovo — root cause of the missing Rovo agent) + seed SCRUM data (~15 min)
+2. `forge register/lint/deploy/install --demo-site` (Jira + Confluence) → verify panel +
+   Rovo agent; then `forge deploy -e production` + Distribution=Sharing for judges' link
+3. Demo video record + **public** YouTube upload (script in DEMO.md; unlisted fails rules)
 4. Devpost submit with SUBMISSION.md text + repo/video/install links, before 23 Dec 2026 03:00 WIB
+
+## Diagnosis 16 Dec 2026 (agent-side, verified locally)
+- Name note: lane was tracked as "ShipCheck"; the actual project is **SprintLens MCP**.
+- Local: `npm test` 12/12, `npm run lint:manifest` OK, `npm run demo` prints all 4 tools.
+- Fixed: `package.json` now declares `@forge/bridge` + `react` (panel imports both; they
+  previously resolved only transitively via @forge/react — fragile on deploy).
+- Fixed docs: demo-site route, production+Sharing installation link, public video.
+- NOT done / not ready: no Atlassian account session, app.id still placeholder, never
+  deployed, panel + Rovo agent never verified on a real site, no video, not submitted.
 
 ## Design decisions
 - Official bonus path: Forge `rovo:mcp` exposes `action`s as MCP tools on Atlassian MCP

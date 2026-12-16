@@ -93,6 +93,6 @@ UI Kit, Node.js, Model Context Protocol.
 ## Links to add at submission
 
 - GitHub: https://github.com/stokacc989-lang/codegeist-sprintlens-mcp
-- Demo video: [add YouTube URL — script in DEMO.md]
-- Forge installation link for judges: [add after Gate 2 deploy]
+- Demo video: [add PUBLIC YouTube URL (<5 min) — script in DEMO.md]
+- Forge installation link for judges: [add after production deploy + Distribution=Sharing, Gate 2/4]
 - Try it without an account: `npm run demo` / `npm run mcp:local` (see README)

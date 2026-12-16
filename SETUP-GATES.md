@@ -7,17 +7,20 @@ no paid API calls (no Forge LLMs).
 
 Deadline: **23 Dec 2026 03:00 WIB** (22 Dec 12:00 PT). Work backwards: submit by 22 Dec.
 
-## Gate 1 — Atlassian developer account + free Cloud dev site (~10 min, human)
+## Gate 1 — Atlassian account + Forge DEMO site (NOT the free dev site) (~10 min, human)
 
-Forge deploy needs an Atlassian account and a development site. This repo intentionally does
-not create accounts.
+⚠️ CORRECTION 16 Dec 2026: the free Cloud Developer License site does **not** include Rovo
+(Atlassian staff, community thread 104595: "The Cloud developer site does not include Rovo.
+We recommend using a demo site instead"). Following the old Gate 1 is exactly why the Rovo
+agent never appears. The supported free route is a Forge **demo site**: enterprise editions
+of Jira, Confluence, JSM **and Rovo**, seeded data, 90 days, one per developer
+(developer.atlassian.com/platform/forge/provision-a-demo-development-site/).
 
-1. Go to http://go.atlassian.com/cloud-dev and sign up / sign in with your email.
-2. Create a developer site (free Cloud Developer License). Pick a site name, e.g. `sprintlens-dev`.
-3. Enable Jira and Confluence on the site when prompted (both are included in the dev license).
-4. Activate Rovo on the site (required to expose `rovo:mcp` tools in Rovo Studio):
-   Atlassian Administration → Rovo → activate for the site.
-5. Seed demo data so judges see real signals (5 min):
+1. Sign up / sign in with an Atlassian account (free).
+2. `npm install -g @forge/cli@latest && forge login` (browser sign-in).
+3. `forge site provision` — provisions the demo site. If it prints FAILED but a site was
+   created, run it again; it shows the existing site URL. If the pool is at capacity, retry later.
+4. Seed/adjust demo data so judges see real signals (5 min):
    - Create a Scrum project with key `SCRUM`.
    - Create ~8 issues mirroring `src/mock-data.js` (2 done, a blocked pair via "is blocked by",
      one flagged, one overdue, one unassigned in-progress).
@@ -27,15 +30,15 @@ not create accounts.
 ## Gate 2 — Forge deploy + install (~10 min, human runs 5 commands)
 
 ```bash
-npm install -g @forge/cli@latest   # need >= 13.3.0 for rovo:mcp
-forge login                        # browser sign-in with the Gate 1 account
 cd codegeist-sprintlens-mcp
-forge register                     # assigns the real app.id into manifest.yml
+forge register                     # assigns the real app.id into manifest.yml (placeholder now)
 npm install
 forge lint --fix                   # confirms scopes; accept any scope additions it proposes
-forge deploy
-forge install -p jira              # select your dev site, confirm read-only scopes
-forge install -p confluence        # enables Confluence pages in context-search
+forge deploy                       # development environment
+forge install --demo-site -p jira        # demo site from Gate 1 (has Rovo)
+forge install --demo-site -p confluence  # enables Confluence pages in context-search
+# Judges' installation link needs PRODUCTION + sharing (Gate 4):
+forge deploy -e production
 ```
 
 Verify:
@@ -57,16 +60,20 @@ re-run `forge deploy` + `forge install`, and commit the updated manifest.
 
 Script is in [DEMO.md](DEMO.md). Record: problem (15s) → Rovo agent answering the 4 questions
 on the seeded site (3 min) → issue panel (30s) → architecture + "no LLM, read-only, tested"
-(45s) → close. Upload unlisted to YouTube; paste the link into Devpost.
+(45s) → close. Upload **public** to YouTube (rules require public, <5 min — unlisted does NOT satisfy); paste the link into Devpost. Verify the link opens signed-out.
 
 ## Gate 4 — Devpost submission (human clicks submit)
 
 1. https://codegeist2026.devpost.com/ → Register (free) → Create project.
 2. Paste the draft from [SUBMISSION.md](SUBMISSION.md); select the **Best app with Atlassian MCP**
    bonus track (and the main category that fits best — one main prize + one bonus can stack).
-3. Add: GitHub repo URL, demo video URL, Forge installation link for judges
-   (Developer Console → your app → Distribution → installation link; or invite judges to the
-   dev site), screenshots of the Rovo agent + issue panel.
+3. Add: GitHub repo URL, **public** demo video URL, category + bonus track, explanation of
+   how the Forge/Atlassian requirement is met, testing instructions, and the Forge
+   installation link for judges: Developer Console → app → Distribution → Edit distribution
+   controls → **Sharing** (NOT "Sharing within organization" — outsiders cannot install
+   with that) → fill app details → choose Jira → copy installation link. The app must be
+   deployed to **production** first (`forge deploy -e production`); a development deploy
+   cannot be installed by judges. Screenshots of the Rovo agent + issue panel.
 4. Confirm eligibility declarations (Indonesia is eligible; exclusions are Brazil, Quebec,
    Russia, Belarus, Crimea, Cuba, Iran, North Korea, Syria, Sudan, Myanmar + OFAC).
 5. Submit before **23 Dec 2026 03:00 WIB**. Do not wait for the last hour.
