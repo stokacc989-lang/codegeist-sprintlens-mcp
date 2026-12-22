@@ -3,7 +3,7 @@
 # Parent (cloud browser): id.atlassian.com -> API tokens -> create label "forge-codegeist"
 # -> save token to ~/workspace/.forge-config/token mode 0600, then run:
 #   cd ~/workspace/codegeist && ./deploy-once.sh junikovlak@gmail.com
-# Alternative: printf '%s' "$TOKEN" | ./deploy-once.sh junikovlak@gmail.com
+# Alternative: printf '%s' "$TOKEN" | TOKEN_VIA_STDIN=1 ./deploy-once.sh junikovlak@gmail.com
 # Alternative: already `forge login` done (same XDG_CONFIG_HOME below) -> ./deploy-once.sh
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -21,7 +21,7 @@ if ! "$FORGE" whoami --non-interactive >/dev/null 2>&1; then
   if [ -f "$TOKEN_FILE" ]; then
     chmod 600 "$TOKEN_FILE" || true
     "$FORGE" login --email "$EMAIL" --read-token --non-interactive < "$TOKEN_FILE"
-  elif [ ! -t 0 ]; then
+  elif [ "${TOKEN_VIA_STDIN:-}" = "1" ]; then
     "$FORGE" login --email "$EMAIL" --read-token --non-interactive
   else
     echo "BLOCKER: belum login dan $TOKEN_FILE tidak ada." >&2
