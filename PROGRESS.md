@@ -44,3 +44,16 @@ Repo: https://github.com/stokacc989-lang/codegeist-sprintlens-mcp (public)
   only see what the invoking user can see. Project keys validated before JQL is built.
 - Pure-logic core (`src/lib/`) is framework-free and unit-tested; Forge wiring is thin.
 - app.id in manifest.yml is a placeholder ARI; `forge register` replaces it at Gate 2.
+
+## Push malam 17 Des 21:00 WIB
+- npm test 12/12 pass terverifikasi ulang. Forge CLI 16.1.0 ada di ~/workspace/.npm-forge. Token Atlassian BELUM ada (~/workspace/.forge-config/token tidak ada) — satu-satunya jalur deploy; butuh parent browser id.atlassian.com Continue with Google junikovlak → buat API token label forge-codegeist → simpan 0600 tanpa chat/log. Deadline 23 Des 03:00 WIB.
+
+## Cek 22 Des 10:19 WIB (deadline 23 Des 03:00 WIB, sisa ~16j41m)
+- npm test 12/12, lint:manifest OK, demo 4 tools keluar — terverifikasi ulang hari ini.
+- Forge CLI 16.1.0, `forge whoami` = Not logged in, token file tetap TIDAK ada.
+- deploy-once.sh diperbaiki: XDG_CONFIG_HOME konsisten ~/workspace/.forge-config
+  (sebelumnya /tmp — bisa ke-wipe), semua forge command --non-interactive,
+  register --accept-terms, baca token dari ~/workspace/.forge-config/token (0600).
+- Blocker persis tetap: Atlassian API token via parent cloud browser. Setelah token
+  ada: `./deploy-once.sh junikovlak@gmail.com` lalu verifikasi panel/Rovo, Sharing link,
+  video publik <5mnt, Devpost submit. Cair Rp0, zero capital.
